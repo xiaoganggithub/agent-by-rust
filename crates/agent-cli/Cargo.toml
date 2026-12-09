@@ -1,0 +1,37 @@
+[package]
+name = "agent-cli"
+description = "Agent 命令行入口：装配各模块并提供交互"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "agent"
+path = "src/main.rs"
+
+[dependencies]
+agent-config.workspace = true
+agent-context.workspace = true
+agent-core.workspace = true
+agent-eval.workspace = true
+agent-llm.workspace = true
+agent-permission.workspace = true
+agent-runtime.workspace = true
+agent-tools.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+agent-testkit.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "time"] }

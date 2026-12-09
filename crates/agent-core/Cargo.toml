@@ -1,0 +1,28 @@
+[package]
+name = "agent-core"
+description = "Agent 框架核心：类型、契约 trait 与可观测性基座（无业务 IO）"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+async-trait.workspace = true
+futures.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+ulid.workspace = true
+# 仅使用 time/macros/sync：core 自身不做网络、文件、进程 IO。
+# 依赖树检查（`cargo tree -p agent-core`）不得出现 reqwest / rusqlite / sqlx 等 IO crate。
+tokio = { version = "1", features = ["time", "macros", "sync"] }
+
+[dev-dependencies]
+serde_json.workspace = true
+tokio = { version = "1", features = ["time", "macros", "sync", "rt", "rt-multi-thread"] }

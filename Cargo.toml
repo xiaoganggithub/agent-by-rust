@@ -1,0 +1,66 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+repository = "https://github.com/xiaoganggithub/agent-by-rust"
+authors = ["agent-by-rust contributors"]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
+dbg_macro = "deny"
+todo = "warn"
+unimplemented = "warn"
+
+# ── 内部 crate（依赖方向必须单向指向 agent-core）────────────────────────────
+[workspace.dependencies]
+agent-core = { path = "crates/agent-core" }
+agent-config = { path = "crates/agent-config" }
+agent-llm = { path = "crates/agent-llm" }
+agent-tools = { path = "crates/agent-tools" }
+agent-permission = { path = "crates/agent-permission" }
+agent-context = { path = "crates/agent-context" }
+agent-memory = { path = "crates/agent-memory" }
+agent-runtime = { path = "crates/agent-runtime" }
+agent-eval = { path = "crates/agent-eval" }
+agent-testkit = { path = "crates/agent-testkit" }
+
+# ── 第三方依赖（统一在此声明版本，crate 内用 workspace = true）──────────────
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "fs", "process", "signal", "io-util"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+futures = "0.3"
+async-trait = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls"] }
+eventsource-stream = "0.2"
+ulid = { version = "1", features = ["serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+toml = "0.9"
+schemars = "1"
+secrecy = "0.10"
+regex = "1"
+once_cell = "1"
+arc-swap = "1"
+clap = { version = "4", features = ["derive", "env"] }
+anyhow = "1"
+insta = { version = "1", features = ["json"] }
+tempfile = "3"
+wiremock = "0.6"
+bytes = "1"
+sha2 = "0.10"
+base64 = "0.22"
+dirs = "6"
+parking_lot = "0.12"

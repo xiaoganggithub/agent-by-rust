@@ -1,0 +1,11 @@
+/target
+**/*.rs.bk
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# 运行时产物：事件日志、评测输出、临时工作区
+*.jsonl
+/work/
+/.tmp/
