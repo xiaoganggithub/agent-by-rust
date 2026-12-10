@@ -21,4 +21,5 @@ tokio.workspace = true
 tracing.workspace = true
 
 [dev-dependencies]
+agent-testkit.workspace = true
 tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "time"] }

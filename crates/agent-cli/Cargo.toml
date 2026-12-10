@@ -24,14 +24,15 @@ agent-llm.workspace = true
 agent-permission.workspace = true
 agent-runtime.workspace = true
 agent-tools.workspace = true
+agent-testkit.workspace = true
 anyhow.workspace = true
 clap.workspace = true
+secrecy = "0.10"
 serde_json.workspace = true
 tokio.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
 
 [dev-dependencies]
-agent-testkit.workspace = true
 tempfile.workspace = true
 tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "time"] }

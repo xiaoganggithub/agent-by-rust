@@ -150,6 +150,11 @@ pub struct ToolPolicy {
     pub allowed_paths: Vec<std::path::PathBuf>,
     /// 是否允许工具访问网络。
     pub allow_network: bool,
+    /// 审批时是否向用户提供「本会话始终允许」选项（PERM-04）。
+    ///
+    /// 即使为 `true`，**不可逆操作永不提供该选项**（D9 / PERM-14 红线）。
+    /// 由配置的 `permissions.allow_session_grant` 驱动，禁止运行时硬编码。
+    pub allow_session_grant: bool,
 }
 
 impl Default for ToolPolicy {
@@ -158,6 +163,7 @@ impl Default for ToolPolicy {
             workspace_root: std::path::PathBuf::from("."),
             allowed_paths: Vec::new(),
             allow_network: false,
+            allow_session_grant: true,
         }
     }
 }

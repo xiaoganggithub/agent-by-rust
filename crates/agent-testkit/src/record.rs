@@ -24,6 +24,9 @@ pub struct RecordOptions {
     pub skip_non_persistable: bool,
     /// 落盘前脱敏。
     pub redactor: Option<Arc<dyn Redactor>>,
+    /// 单条事件 payload 序列化后的字节上限；超限不写原文，改为截断标记（合规 + 防日志膨胀）。
+    /// `None` 表示不限制。
+    pub max_payload_bytes: Option<usize>,
 }
 
 impl fmt::Debug for RecordOptions {
@@ -31,6 +34,7 @@ impl fmt::Debug for RecordOptions {
         f.debug_struct("RecordOptions")
             .field("skip_non_persistable", &self.skip_non_persistable)
             .field("redactor", &self.redactor.is_some())
+            .field("max_payload_bytes", &self.max_payload_bytes)
             .finish()
     }
 }
@@ -40,6 +44,7 @@ impl Default for RecordOptions {
         Self {
             skip_non_persistable: true,
             redactor: None,
+            max_payload_bytes: None,
         }
     }
 }
@@ -56,6 +61,12 @@ impl RecordOptions {
 
     pub fn redactor(mut self, redactor: Arc<dyn Redactor>) -> Self {
         self.redactor = Some(redactor);
+        self
+    }
+
+    /// 限制单条 payload 大小：超限的原文不落盘，只保留截断标记（合规要求）。
+    pub fn max_payload_bytes(mut self, max: usize) -> Self {
+        self.max_payload_bytes = Some(max);
         self
     }
 }
@@ -168,6 +179,19 @@ impl EventRecorder {
         }
         if let Some(redactor) = &self.opts.redactor {
             redactor.redact_value(&mut event.payload);
+        }
+        // 单条 payload 超限时只记录截断标记，不落原文：
+        // 防止日志膨胀，也避免 prompt / 工具结果里的敏感内容长期留存。
+        if let Some(max) = self.opts.max_payload_bytes {
+            if let Ok(encoded) = serde_json::to_string(&event.payload)
+                && encoded.len() > max
+            {
+                event.payload = serde_json::json!({
+                    "__truncated__": true,
+                    "original_bytes": encoded.len(),
+                    "limit_bytes": max,
+                });
+            }
         }
         match event_to_line(&event) {
             Ok(line) => {

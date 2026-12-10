@@ -5,9 +5,26 @@
 use std::fmt;
 use std::str::FromStr;
 use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::{Mutex, OnceLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
+
+/// 全局单调 ULID 生成器。
+///
+/// 普通 `Ulid::new()` 在同一毫秒内只依赖随机熵，不能保证递增；而事件溯源要求
+/// 同一 turn 内的事件 ID 严格递增（字典序 == 生成顺序），否则录制/重放顺序会漂移。
+/// `ulid::Generator` 在同毫秒内递增随机位，时钟回拨时也递增，满足该契约。
+///
+/// 随机位耗尽（同毫秒 2^80 次调用）时降级为随机 ULID；实际不可达。
+fn monotonic_ulid() -> ulid::Ulid {
+    static GENERATOR: OnceLock<Mutex<ulid::Generator>> = OnceLock::new();
+    let generator = GENERATOR.get_or_init(|| Mutex::new(ulid::Generator::new()));
+    let mut guard = generator
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    guard.generate().unwrap_or_else(|_| ulid::Ulid::new())
+}
 
 macro_rules! ulid_id {
     ($(#[$meta:meta])* $name:ident) => {
@@ -17,9 +34,9 @@ macro_rules! ulid_id {
         pub struct $name(pub ulid::Ulid);
 
         impl $name {
-            /// 生成新 ID（依赖系统时间与随机源；测试中请用 [`IdGen`] 注入）。
+            /// 生成新 ID（全局单调递增；测试中请用 [`IdGen`] 注入）。
             pub fn new() -> Self {
-                Self(ulid::Ulid::new())
+                Self(monotonic_ulid())
             }
 
             pub fn from_ulid(u: ulid::Ulid) -> Self {
@@ -244,12 +261,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn ids_are_monotonic_and_sortable() {
-        let a = EventId::new();
-        std::thread::sleep(std::time::Duration::from_millis(2));
-        let b = EventId::new();
-        assert!(a < b, "ULID 应单调可排序");
-        assert!(a.timestamp_ms() <= b.timestamp_ms());
+    fn ids_are_monotonic_and_sortable_within_same_millisecond() {
+        // 不 sleep：必须覆盖同一毫秒内连续生成的场景（事件录制就是这种情况）。
+        let ids: Vec<EventId> = (0..256).map(|_| EventId::new()).collect();
+        for pair in ids.windows(2) {
+            assert!(pair[0] < pair[1], "同批事件 ID 必须严格递增");
+        }
+        let mut sorted = ids.clone();
+        sorted.sort();
+        assert_eq!(ids, sorted, "ID 生成顺序应与字典序一致");
     }
 
     #[test]

@@ -276,7 +276,7 @@ impl ToolDispatcher {
                     risk: format!("{:?}", spec.risk),
                     arguments_preview: preview.clone(),
                     reason: decision.reason.clone(),
-                    allow_session_grant: !spec.is_irreversible(),
+                    allow_session_grant: self.policy.allow_session_grant && !spec.is_irreversible(),
                 },
             );
 
@@ -329,7 +329,7 @@ impl ToolDispatcher {
                         spec.name, spec.side_effect
                     )
                 }),
-                allow_session_grant: !spec.is_irreversible(),
+                allow_session_grant: self.policy.allow_session_grant && !spec.is_irreversible(),
             };
             let outcome = channel.ask(ask, req.cancel.child()).await?;
             self.permission.record_approval(&perm_req, &outcome).await?;
