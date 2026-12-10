@@ -15,12 +15,12 @@ workspace = true
 agent-core.workspace = true
 async-trait.workspace = true
 futures.workspace = true
+insta.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+tempfile.workspace = true
 tokio.workspace = true
 wiremock.workspace = true
 
 [dev-dependencies]
-insta.workspace = true
-tempfile.workspace = true
 tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "time"] }

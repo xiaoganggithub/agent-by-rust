@@ -6,14 +6,62 @@
 //! 契约来源：`agent_core`（[`agent_core::Redactor`]、错误模型、能力矩阵、价目表）。
 //!
 //! **provider 事实必须集中在此**（模型名与别名、base_url、价目与生效日期、并发上限、
-//! 能力矩阵），禁止散落硬编码。
+//! 能力矩阵），禁止散落硬编码。见 [`providers`]。
 //!
-//! ## 待实现
-//! - [ ] CFG-01 四层合并（内置默认 < 配置文件 < 环境变量 < 运行时覆盖）
-//! - [ ] CFG-01 provider 事实表（DeepSeek 模型/别名/价目/并发/能力）
-//! - [ ] CFG-02 校验器（区间、互斥、跨字段），错误信息含字段路径与实际值
-//! - [ ] CFG-03 密钥来源（env / keyring / 外部命令）+ `Redactor` 实现
-//! - [ ] CFG-04 运行期热更新（`ArcSwap`）+ 变更审计事件
-//! - [ ] CFG-05 turn 级配置快照 hash
+//! ## 快速上手
+//!
+//! ```no_run
+//! use agent_config::{LoadOptions, load};
+//!
+//! let effective = load(LoadOptions::new().file("/etc/agent/config.toml"))?;
+//! println!("{}", effective.effective_toml()?);   // 导出「生效配置」
+//! println!("{}", effective.explain());           // 每个值来自哪一层
+//! # Ok::<(), agent_core::AgentError>(())
+//! ```
+//!
+//! ## 分层优先级
+//!
+//! 内置默认 < 配置文件 < 环境变量 < 运行时覆盖（[`layer::Layer`]）。
+//! 写错字段名会在**每一层**被 [`spec`] 拦下并指出字段路径（启动失败）。
+//!
+//! ## 价目占位值警告
+//!
+//! 内置单价是**占位值**（由成本量级估算反推），不可用于生产账本。
+//! 见 [`providers::PRICE_PLACEHOLDER_NOTICE`]。
+
+pub mod error;
+pub mod layer;
+pub mod load;
+pub mod pricing;
+pub mod providers;
+pub mod redact;
+pub mod schema;
+pub mod secrets;
+pub mod snapshot;
+pub mod spec;
+pub mod store;
+pub mod validate;
 
 pub use agent_core;
+
+pub use error::{ConfigIssue, Severity, codes, issues_to_error};
+pub use layer::{Layer, SourceInfo};
+pub use load::{
+    DEFAULT_ENV_PREFIX, EffectiveConfig, LoadOptions, Overrides, default_config_path, load,
+    load_default_file, load_from_str,
+};
+pub use pricing::{price_table, price_table_for_config, price_table_for_provider};
+pub use providers::{ModelFacts, ProviderFacts, ResolvedModel};
+pub use redact::{PatternRedactor, REDACTED, RedactingSink, is_sensitive_key};
+pub use schema::{
+    CONFIG_SCHEMA_VERSION, Config, PermissionMode, PermissionRule, PriceOverride, RedactionMode,
+    SecretRef, TokenPriceSpec,
+};
+pub use secrets::{
+    CommandSecretSource, EnvSecretSource, KeyringBackend, KeyringSecretSource, SecretResolver,
+    SecretSource, secret_string,
+};
+pub use snapshot::{TurnConfigSnapshot, canonical_json, hash_str, stable_hash};
+pub use spec::{Field, Kind, Node};
+pub use store::{CONFIG_CHANGED_EVENT, ConfigChange, ConfigStore, ConfigVersion};
+pub use validate::{collect_issues, validate};
