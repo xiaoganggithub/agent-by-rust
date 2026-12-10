@@ -98,6 +98,10 @@ ulid_id!(
     /// 会话 ID。
     SessionId
 );
+ulid_id!(
+    /// 长期记忆条目 ID。
+    MemoryId
+);
 
 /// ID 生成器抽象。生产用系统源，测试用确定性源。
 pub trait IdGen: Send + Sync {

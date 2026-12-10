@@ -56,8 +56,8 @@ pub use event::{
     EventSink, EventSubscriber, NoopSink, Redactor,
 };
 pub use ids::{
-    Clock, EventId, FixedClock, IdGen, RandomSource, SeededRandom, SessionId, StepId, SystemClock,
-    SystemIdGen, SystemRandom, TaskId, TraceId, TurnId,
+    Clock, EventId, FixedClock, IdGen, MemoryId, RandomSource, SeededRandom, SessionId, StepId,
+    SystemClock, SystemIdGen, SystemRandom, TaskId, TraceId, TurnId,
 };
 pub use message::{ContentPart, FinishReason, Message, Role, ToolCall, Usage};
 pub use pricing::{
@@ -75,7 +75,7 @@ pub mod prelude {
     };
     pub use crate::error::{AgentError, Result};
     pub use crate::event::{AgentEvent, EventBuilder, EventKind, EventSink};
-    pub use crate::ids::{Clock, EventId, StepId, TaskId, TraceId, TurnId};
+    pub use crate::ids::{Clock, EventId, MemoryId, StepId, TaskId, TraceId, TurnId};
     pub use crate::message::{ContentPart, Message, Role, ToolCall, Usage};
     pub use crate::task::{Budget, StopReason, TaskState};
     pub use crate::traits::*;

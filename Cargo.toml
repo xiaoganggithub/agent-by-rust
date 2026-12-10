@@ -64,3 +64,4 @@ sha2 = "0.10"
 base64 = "0.22"
 dirs = "6"
 parking_lot = "0.12"
+rusqlite = { version = "0.32", features = ["bundled", "fts5"] }

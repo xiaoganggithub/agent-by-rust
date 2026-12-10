@@ -5,6 +5,7 @@
 
 pub mod context;
 pub mod llm;
+pub mod memory;
 pub mod permission;
 pub mod tool;
 
@@ -15,6 +16,11 @@ pub use context::{
 pub use llm::{
     ChatRequest, ChatResponse, ChatStreamEvent, LlmClient, LlmStream, RequestMetadata,
     ToolCallDelta, ToolChoice,
+};
+pub use memory::{
+    ConservativeWritePolicy, MemoryHit, MemoryKind, MemoryQuery, MemoryRecord, MemoryScope,
+    MemorySource, MemoryStatus, MemoryStore, MemoryWriteCandidate, MemoryWriteDecision,
+    MemoryWritePolicy, Provenance,
 };
 pub use permission::{
     ApprovalChannel, ApprovalOutcome, ApprovalRequest, DecisionSource, PermissionDecision,
